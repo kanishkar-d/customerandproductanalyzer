@@ -1,19 +1,21 @@
 'use server';
 /**
  * @fileOverview A Genkit flow for a conversational AI assistant that answers questions about review data.
- *
- * - conversationalReviewAssistant - A function that handles natural language questions about review data.
- * - ConversationalReviewAssistantInput - The input type for the conversationalReviewAssistant function.
- * - ConversationalReviewAssistantOutput - The return type for the conversationalReviewAssistant function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
 
 const ConversationalReviewAssistantInputSchema = z.object({
-  question: z.string().describe('The natural language question from the user.'),
+  question: z
+    .string()
+    .trim()
+    .min(1, 'Question cannot be empty.')
+    .describe('The natural language question from the user.'),
   reviewData: z
     .string()
+    .trim()
+    .min(1, 'Review data cannot be empty.')
     .describe('A consolidated string of review data for the AI to analyze.'),
 });
 export type ConversationalReviewAssistantInput = z.infer<
@@ -32,13 +34,14 @@ export type ConversationalReviewAssistantOutput = z.infer<
 export async function conversationalReviewAssistant(
   input: ConversationalReviewAssistantInput
 ): Promise<ConversationalReviewAssistantOutput> {
-  return conversationalReviewAssistantFlow(input);
+  const validated = ConversationalReviewAssistantInputSchema.parse(input);
+  return conversationalReviewAssistantFlow(validated);
 }
 
 const conversationalReviewAssistantPrompt = ai.definePrompt({
   name: 'conversationalReviewAssistantPrompt',
-  input: {schema: ConversationalReviewAssistantInputSchema},
-  output: {schema: ConversationalReviewAssistantOutputSchema},
+  input: { schema: ConversationalReviewAssistantInputSchema },
+  output: { schema: ConversationalReviewAssistantOutputSchema },
   prompt: `You are an AI assistant designed to analyze customer reviews and provide concise answers to specific questions. Based on the provided review data, answer the user's question directly and concisely. If the information is not available in the reviews, state that clearly and do not make up information.
 
 Review Data: {{{reviewData}}}
@@ -54,8 +57,11 @@ const conversationalReviewAssistantFlow = ai.defineFlow(
     inputSchema: ConversationalReviewAssistantInputSchema,
     outputSchema: ConversationalReviewAssistantOutputSchema,
   },
-  async input => {
-    const {output} = await conversationalReviewAssistantPrompt(input);
-    return output!;
+  async (input) => {
+    const { output } = await conversationalReviewAssistantPrompt(input);
+    if (!output) {
+      throw new Error('Conversational review assistant flow returned an empty response.');
+    }
+    return output;
   }
 );

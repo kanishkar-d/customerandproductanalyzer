@@ -43,3 +43,11 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+# vercel
+.vercel
+
+# local workspace artifacts
+.snapshots/
+.vscode/
+student os/

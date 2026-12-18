@@ -2,32 +2,42 @@
 /**
  * @fileOverview This file implements a Genkit flow for extracting major topics
  * and their discussion percentages from a collection of customer reviews.
- *
- * - aiTopicMining - A function that handles the topic mining process.
- * - TopicMiningInput - The input type for the aiTopicMining function.
- * - TopicMiningOutput - The return type for the aiTopicMining function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const TopicMiningInputSchema = z.object({
-  reviews: z.array(z.string()).describe('An array of customer reviews for a product or service.'),
+  reviews: z
+    .array(z.string().trim().min(1))
+    .min(1, 'At least one non-empty review is required.')
+    .describe('An array of customer reviews for a product or service.'),
 });
 export type TopicMiningInput = z.infer<typeof TopicMiningInputSchema>;
 
 const TopicOutputSchema = z.object({
   topic: z.string().describe('The identified major topic or theme.'),
-  percentage: z.number().min(0).max(100).describe('The estimated percentage of reviews that discuss this topic.'),
+  percentage: z
+    .number()
+    .min(0)
+    .max(100)
+    .describe('The estimated percentage of reviews that discuss this topic.'),
 });
 
 const TopicMiningOutputSchema = z.object({
-  topics: z.array(TopicOutputSchema).describe('An array of major topics extracted from the reviews, along with their discussion percentages.'),
+  topics: z
+    .array(TopicOutputSchema)
+    .describe(
+      'An array of major topics extracted from the reviews, along with their discussion percentages.'
+    ),
 });
 export type TopicMiningOutput = z.infer<typeof TopicMiningOutputSchema>;
 
-export async function aiTopicMining(input: TopicMiningInput): Promise<TopicMiningOutput> {
-  return aiTopicMiningFlow(input);
+export async function aiTopicMining(
+  input: TopicMiningInput
+): Promise<TopicMiningOutput> {
+  const validated = TopicMiningInputSchema.parse(input);
+  return aiTopicMiningFlow(validated);
 }
 
 const prompt = ai.definePrompt({
@@ -55,6 +65,9 @@ const aiTopicMiningFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('Topic mining flow returned an empty structured response.');
+    }
+    return output;
   }
 );
