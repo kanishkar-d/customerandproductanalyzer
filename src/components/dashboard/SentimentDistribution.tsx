@@ -37,7 +37,7 @@ export function SentimentDistribution({
             tick={{
               fill: '#171512',
               fontSize: 10,
-              fontFamily: 'var(--font-mono), monospace',
+              fontFamily: 'IBM Plex Mono, monospace',
             }}
           />
           <YAxis hide />
@@ -50,7 +50,7 @@ export function SentimentDistribution({
               borderRadius: '0px',
               color: '#171512',
               fontSize: '12px',
-              fontFamily: 'var(--font-mono), monospace',
+              fontFamily: 'IBM Plex Mono, monospace',
             }}
           />
           <Bar dataKey="value" radius={[0, 0, 0, 0]}>

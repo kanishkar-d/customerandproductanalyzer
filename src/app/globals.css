@@ -114,7 +114,7 @@
 /* Authentic 3-line newspaper drop cap */
 .newspaper-dropcap::first-letter {
   float: left;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 3.35rem;
   line-height: 0.82;
   font-weight: 800;

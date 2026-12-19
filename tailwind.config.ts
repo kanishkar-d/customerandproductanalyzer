@@ -10,10 +10,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['var(--font-serif)', 'Georgia', 'serif'],
-        headline: ['var(--font-display)', 'Georgia', 'serif'],
-        mono: ['var(--font-mono)', 'monospace'],
-        code: ['var(--font-mono)', 'monospace'],
+        body: ['Newsreader', 'Georgia', 'serif'],
+        headline: ['Playfair Display', 'Georgia', 'serif'],
+        mono: ['IBM Plex Mono', 'monospace'],
+        code: ['IBM Plex Mono', 'monospace'],
       },
       colors: {
         background: 'hsl(var(--background))',

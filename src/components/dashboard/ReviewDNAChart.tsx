@@ -22,7 +22,7 @@ export function ReviewDNAChart({ data }: { data: DnaMetric[] }) {
               fill: '#171512',
               fontSize: 11,
               fontWeight: 600,
-              fontFamily: 'var(--font-mono), monospace',
+              fontFamily: 'IBM Plex Mono, monospace',
             }}
           />
           <PolarRadiusAxis
